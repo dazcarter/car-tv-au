@@ -264,13 +264,21 @@ class MainActivity : Activity() {
         val names = (if (cams.isNotEmpty()) listOf(CAMS) else emptyList()) + channels.map { it.city }.distinct() + MINE
         if (channels.isEmpty() && mine().isEmpty()) { status.text = listNote ?: "No channels" }
         val city = prefs.getString("city", null)?.takeIf { it in names } ?: names.firstOrNull { it != CAMS } ?: names.first()
-        val sport = prefs.getBoolean("sport", false)
+        // Sport is a tab like the others: it shows sport on now in the last TV city picked, and any other tab turns it off.
+        val sport = prefs.getBoolean("sport", false) && city != CAMS && city != MINE
         cities.removeAllViews()
         fun pill(label: String, on: Boolean, click: () -> Unit) = cities.addView(button(label, click).apply {
             (background as GradientDrawable).setColor(if (on) 0xFFD97757.toInt() else 0xFF333333.toInt())
         }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginEnd = dp(8) })
-        pill("⚽ Sport", sport) { prefs.edit().putBoolean("sport", !sport).apply(); show() }
-        for (c in names) pill(if (c == CAMS) "📷 $c" else c, c == city) { prefs.edit().putString("city", c).apply(); show(); loadGuide(c) }
+        pill("⚽ Sport", sport) {
+            val tv = prefs.getString("tvcity", null)?.takeIf { it in names } ?: names.first { it != CAMS }
+            prefs.edit().putBoolean("sport", true).putString("city", tv).apply(); show(); loadGuide(tv)
+        }
+        for (c in names) pill(if (c == CAMS) "📷 $c" else c, c == city && !sport) {
+            prefs.edit().putBoolean("sport", false).putString("city", c).apply()
+            if (c != CAMS && c != MINE) prefs.edit().putString("tvcity", c).apply()
+            show(); loadGuide(c)
+        }
         pill("⚙", false) { settings() }
 
         val inCity = all.filter { it.city == city }
