@@ -134,6 +134,8 @@ class MainActivity : Activity() {
         root.addView(overlay, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
         setContentView(root)
+        // Full screen: no phone status bar over the city row (Android Auto has its own bars anyway)
+        if (android.os.Build.VERSION.SDK_INT >= 30) window.insetsController?.hide(android.view.WindowInsets.Type.statusBars())
         load()
     }
 
@@ -174,7 +176,7 @@ class MainActivity : Activity() {
     private fun loadGuide(city: String?) {
         if (city == null || city !in Sources.CITIES) return
         val cache = guideCache(city)
-        if (city !in guides && cache.exists()) runCatching { guides[city] = parseGuide(cache.readText()) }
+        if (city !in guides && cache.exists()) runCatching { guides[city] = parseGuide(cache.readText()); if (playing == null) show() }
         if (cache.exists() && System.currentTimeMillis() - cache.lastModified() < 6 * 3600_000) return
         val ids = channels.filter { it.city == city }.mapNotNull { it.id }.toSet()
         io.execute {
