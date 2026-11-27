@@ -2,7 +2,11 @@
 
 Australian free-to-air TV on the Android Auto screen while parked, plus live home cameras from a Frigate NVR.
 
-<img src="screenshot.png" width="320" alt="Channel grid with what's on now">
+Shown here at a car-display size (1920×720):
+
+![Channel grid with what's on now](screenshot-channels.png)
+
+![Sport on now](screenshot-sport.png)
 
 - All 8 capital cities' free-to-air channels (7, 9, 10, ABC and SBS networks and more), with logos and what's on now.
 - **⚽ Sport** shows only the channels currently showing sport, from the programme guide.
